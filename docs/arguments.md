@@ -95,6 +95,35 @@ And from the command line:
    more about how to handle files in parameters.
 ```
 
+### Optional Arguments Before Variadic Arguments
+
+Variadic arguments (`nargs=-1`) are optional by default (`required=False`),
+meaning they accept zero or more values and default to an empty tuple `()`.
+Setting `required=True` requires at least one value to be passed.
+
+Placing an optional argument (`required=False` or with a `default`) before a
+**required** variadic argument (`nargs=-1, required=True`) is disallowed and
+raises a {exc}`TypeError`. Because positional arguments have no flag prefix,
+parsing them together is ambiguous: when values are passed on the command line,
+Click cannot tell whether the first value is meant for the optional argument or
+whether the optional argument was omitted so that all values belong to the
+required variadic argument. Use an {ref}`option <options>` instead of an
+optional argument in this case.
+
+Placing an optional argument before an **optional** variadic argument
+(`nargs=-1`) is allowed, as both parameters can be omitted and values are
+assigned strictly from left to right: the first positional value always fills
+the optional argument, and any remaining values are collected into the variadic
+argument.
+
+```{warning}
+Optional arguments before optional variadic arguments should be used sparingly.
+Because the leading optional argument always consumes the first value given on
+the command line, there is no way for a user to omit that optional argument
+(keeping its default) while still passing values to the variadic argument. In
+most cases, an {ref}`option <options>` is clearer and less surprising.
+```
+
 ## Argument Escape Sequences
 
 If you want to process arguments that look like options, like a file
